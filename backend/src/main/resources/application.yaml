@@ -28,4 +28,4 @@ app:
   auth:
     cookie-secure: ${APP_AUTH_COOKIE_SECURE:true}
   security:
-    require-https: ${APP_REQUIRE_HTTPS:true}
+    require-https: ${APP_REQUIRE_HTTPS:false}

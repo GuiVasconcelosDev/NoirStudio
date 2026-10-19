@@ -55,21 +55,25 @@
       </form>
       <p class="admin__msg" id="panelMsg"></p>
 
-      <table>
-        <thead>
-          <tr><th>ID</th><th>Nome</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Destaque</th><th>Ações</th></tr>
-        </thead>
-        <tbody id="productRows"></tbody>
-      </table>
+      <div class="admin__table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Nome</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Destaque</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="productRows"></tbody>
+        </table>
+      </div>
 
       <div class="admin__section">
         <h1>Pedidos</h1>
-        <table>
-          <thead>
-            <tr><th>ID</th><th>Cliente</th><th>E-mail</th><th>Itens</th><th>Total</th><th>Data</th></tr>
-          </thead>
-          <tbody id="orderRows"></tbody>
-        </table>
+        <div class="admin__table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Cliente</th><th>E-mail</th><th>Itens</th><th>Total</th><th>Data</th></tr>
+            </thead>
+            <tbody id="orderRows"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>

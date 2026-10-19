@@ -63,6 +63,7 @@ button { font-family: inherit; cursor: pointer; }
   padding: 8px 14px;
   border-radius: 999px;
   transition: 0.25s;
+  min-height: 44px;
 }
 .nav__cart:hover { border-color: var(--text); }
 #cartCount { color: var(--accent); margin-left: 4px; }
@@ -152,6 +153,7 @@ button { font-family: inherit; cursor: pointer; }
   text-transform: uppercase;
   letter-spacing: 0.08em;
   padding: 8px 16px;
+  min-height: 44px;
   border-radius: 999px;
   transition: 0.25s;
 }
@@ -164,7 +166,7 @@ button { font-family: inherit; cursor: pointer; }
 
 .shop__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 20px;
 }
 
@@ -239,6 +241,7 @@ button { font-family: inherit; cursor: pointer; }
 
 .footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   padding: 24px 28px;
   border-top: 1px solid var(--line);
@@ -328,7 +331,28 @@ button { font-family: inherit; cursor: pointer; }
 .backdrop.show { opacity: 1; pointer-events: all; }
 
 @media (max-width: 760px) {
-  .nav__meta { display: none; }
+  .nav__meta {
+    position: absolute;
+    top: 52px;
+    right: 16px;
+    left: 16px;
+    display: flex;
+    justify-content: flex-start;
+    gap: 0;
+  }
+  .nav__meta > ul:first-child { display: none; }
+  .nav__meta > ul:last-child {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+  }
+  .nav__meta a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--text);
+  }
   .hero__side { display: none; }
 }
 
@@ -401,14 +425,16 @@ button { font-family: inherit; cursor: pointer; }
 .admin input:focus, .admin select:focus, .admin textarea:focus { outline: none; border-color: var(--text); }
 .admin .btn {
   background: var(--accent); border: none;
-  padding: 12px 24px; font-size: 12px;
+  padding: 12px 24px; min-height: 44px; font-size: 12px;
   text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;
 }
 .admin .btn--ghost { background: none; border: 1px solid var(--line); color: var(--text); }
 .admin__bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-.admin__form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 40px; }
+.admin__form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 40px; }
+.admin__form > * { min-width: 0; }
 .admin__form textarea { grid-column: 1 / -1; resize: vertical; min-height: 60px; }
-.admin table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.admin__table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.admin table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13px; }
 .admin th, .admin td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); }
 .admin th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
 .admin td button { margin-right: 6px; background: none; border: 1px solid var(--line); color: var(--text); padding: 6px 12px; font-size: 11px; }
@@ -416,9 +442,26 @@ button { font-family: inherit; cursor: pointer; }
 .admin__msg { font-size: 12px; color: var(--accent); margin: 12px 0; min-height: 16px; }
 .admin__section { margin-top: 56px; }
 .admin__check { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
-.admin__upload { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+.admin__upload { grid-column: 1 / -1; display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 12px; }
+.admin__upload input[type="file"] { flex: 1 1 220px; min-width: 0; max-width: 100%; }
 .admin__upload img { width: 56px; height: 56px; object-fit: cover; border-radius: 4px; }
 .admin__upload .admin__msg { margin: 0; }
+
+@media (max-width: 760px) {
+  .admin__form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 540px) {
+  .shop,
+  .about { padding-right: 16px; padding-left: 16px; }
+  .hero__bottom { left: 16px; right: 16px; }
+  .admin { padding-right: 16px; padding-left: 16px; }
+  .admin__form { grid-template-columns: minmax(0, 1fr); }
+  .admin__form textarea,
+  .admin__upload { grid-column: 1; }
+  .admin__check { min-height: 44px; }
+  .footer { flex-direction: column; align-items: flex-start; gap: 12px; padding-right: 16px; padding-left: 16px; }
+}
 
 /* ---------- 3D SCROLL EFFECTS ---------- */
 .card {

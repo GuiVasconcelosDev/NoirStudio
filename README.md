@@ -126,7 +126,7 @@ O login (`POST /api/auth/login`) define um cookie JWT `HttpOnly`, `Secure` e `Sa
 | `APP_JWT_EXPIRATION_MS`   | Validade do token em ms                | `86400000` (24h) |
 | `APP_ADMIN_PASSWORD`      | Senha inicial do admin; obrigatória e com pelo menos 12 caracteres | Sem padrão |
 | `APP_AUTH_COOKIE_SECURE`  | Exigir atributo `Secure` no cookie de autenticação | `true` |
-| `APP_REQUIRE_HTTPS`       | Redirecionar todas as requisições para HTTPS | `true` |
+| `APP_REQUIRE_HTTPS`       | Redirecionar todas as requisições para HTTPS | `false` |
 
 > Não reutilize segredos entre ambientes. A aplicação não inicia sem a chave JWT e a senha administrativa configuradas.
 
