@@ -6,76 +6,155 @@
   <title>NOIR® — Admin</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/admin.css" />
 </head>
-<body>
+<body data-view="login">
   <header class="nav">
     <a class="nav__brand" href="index.html">Noir<sup>®</sup></a>
   </header>
 
-  <main class="admin">
-    <!-- LOGIN -->
-    <section id="loginView">
-      <h1>Admin — Login</h1>
-      <form class="admin__login" id="loginForm">
-        <input type="text" id="lUser" placeholder="Usuário" required />
-        <input type="password" id="lPass" placeholder="Senha" required />
-        <button class="btn" type="submit">Entrar</button>
-      </form>
-      <p class="admin__msg" id="loginMsg"></p>
-    </section>
+  <!-- LOGIN -->
+  <section id="loginView" class="login" aria-labelledby="loginTitle">
+    <div class="login__media">
+      <img src="assets/hero.png" alt="Editorial Noir Studio" class="login__img" />
+      <div class="login__overlay" aria-hidden="true"></div>
 
-    <!-- PAINEL -->
-    <section id="panelView" hidden>
-      <div class="admin__bar">
-        <h1>Produtos</h1>
-        <button class="btn btn--ghost" id="logoutBtn">Sair</button>
+      <a class="login__brand" href="index.html" aria-label="Voltar para a página inicial Noir">
+        Noir<sup>®</sup>
+      </a>
+
+      <div class="login__editorial">
+        <p class="login__kicker">
+          Performance apparel<br />
+          Curadoria & gestão de coleção
+        </p>
+        <span class="login__edition">Estúdio — (2026)</span>
       </div>
+    </div>
 
-      <form class="admin__form" id="productForm">
-        <input type="hidden" id="pId" />
-        <input type="text" id="pName" placeholder="Nome" required />
-        <input type="number" id="pPrice" placeholder="Preço" step="0.01" min="0.01" required />
-        <select id="pCategory" required>
-          <option value="OUTERWEAR">Outerwear</option>
-          <option value="TOPS">Tops</option>
-          <option value="BOTTOMS">Bottoms</option>
-          <option value="ACCESSORIES">Accessories</option>
-        </select>
-        <input type="hidden" id="pImage" />
-        <div class="admin__upload">
-          <input type="file" id="pImageFile" accept="image/png,image/jpeg,image/webp,image/gif" />
-          <img id="pImagePreview" alt="Pré-visualização" hidden />
-          <span id="pImageStatus" class="admin__msg"></span>
+    <div class="login__panel">
+      <div class="login__card">
+        <span class="login__eyebrow">
+          <span class="login__dot" aria-hidden="true"></span>
+          Painel administrativo
+        </span>
+
+        <h1 class="login__title" id="loginTitle">Acesso ao estúdio</h1>
+        <p class="login__subtitle">Entre com suas credenciais para gerenciar peças, estoque e pedidos.</p>
+
+        <form class="login__form" id="loginForm">
+          <div class="login__field">
+            <label class="login__label" for="lUser">Usuário</label>
+            <input
+              class="login__input"
+              type="text"
+              id="lUser"
+              name="username"
+              placeholder="admin"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+            />
+          </div>
+
+          <div class="login__field">
+            <label class="login__label" for="lPass">Senha</label>
+            <div class="login__pass-wrap">
+              <input
+                class="login__input login__input--pass"
+                type="password"
+                id="lPass"
+                name="password"
+                placeholder="••••••••••••"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                class="login__pass-toggle"
+                type="button"
+                id="togglePass"
+                aria-label="Mostrar senha"
+                aria-pressed="false"
+              >
+                <svg class="login__icon" id="eyeOpen" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg class="login__icon" id="eyeClosed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <path d="M10.7 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a18.5 18.5 0 0 1-2.2 3.2" />
+                  <path d="M6.6 6.6A18.2 18.2 0 0 0 2 12s3.6 7 10 7a10.6 10.6 0 0 0 5.4-1.6" />
+                  <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                  <path d="m2 2 20 20" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <p class="login__msg" id="loginMsg" role="status" aria-live="polite"></p>
+
+          <button class="login__submit" type="submit" id="loginBtn">Entrar</button>
+        </form>
+
+        <div class="login__foot">
+          <a class="login__back" href="index.html">← Voltar à vitrine</a>
+          <span class="login__security">Sessão protegida</span>
         </div>
-        <input type="number" id="pStock" placeholder="Estoque" min="0" required />
-        <label class="admin__check"><input type="checkbox" id="pFeatured" /> Destaque</label>
-        <textarea id="pDesc" placeholder="Descrição"></textarea>
-        <button class="btn" type="submit" id="saveBtn">Criar produto</button>
-        <button class="btn btn--ghost" type="button" id="cancelEdit" hidden>Cancelar edição</button>
-      </form>
-      <p class="admin__msg" id="panelMsg"></p>
+      </div>
+    </div>
+  </section>
 
+  <!-- PAINEL -->
+  <main id="panelView" class="admin" hidden>
+    <div class="admin__bar">
+      <h1>Produtos</h1>
+      <button class="btn btn--ghost" id="logoutBtn">Sair</button>
+    </div>
+
+    <form class="admin__form" id="productForm">
+      <input type="hidden" id="pId" />
+      <input type="text" id="pName" placeholder="Nome" required />
+      <input type="number" id="pPrice" placeholder="Preço" step="0.01" min="0.01" required />
+      <select id="pCategory" required>
+        <option value="OUTERWEAR">Outerwear</option>
+        <option value="TOPS">Tops</option>
+        <option value="BOTTOMS">Bottoms</option>
+        <option value="ACCESSORIES">Accessories</option>
+      </select>
+      <input type="hidden" id="pImage" />
+      <div class="admin__upload">
+        <input type="file" id="pImageFile" accept="image/png,image/jpeg,image/webp,image/gif" />
+        <img id="pImagePreview" alt="Pré-visualização" hidden />
+        <span id="pImageStatus" class="admin__msg"></span>
+      </div>
+      <input type="number" id="pStock" placeholder="Estoque" min="0" required />
+      <label class="admin__check"><input type="checkbox" id="pFeatured" /> Destaque</label>
+      <textarea id="pDesc" placeholder="Descrição"></textarea>
+      <button class="btn" type="submit" id="saveBtn">Criar produto</button>
+      <button class="btn btn--ghost" type="button" id="cancelEdit" hidden>Cancelar edição</button>
+    </form>
+    <p class="admin__msg" id="panelMsg"></p>
+
+    <div class="admin__table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Nome</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Destaque</th><th>Ações</th></tr>
+        </thead>
+        <tbody id="productRows"></tbody>
+      </table>
+    </div>
+
+    <div class="admin__section">
+      <h1>Pedidos</h1>
       <div class="admin__table-wrap">
         <table>
           <thead>
-            <tr><th>ID</th><th>Nome</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Destaque</th><th>Ações</th></tr>
+            <tr><th>ID</th><th>Cliente</th><th>E-mail</th><th>Itens</th><th>Total</th><th>Data</th></tr>
           </thead>
-          <tbody id="productRows"></tbody>
+          <tbody id="orderRows"></tbody>
         </table>
       </div>
-
-      <div class="admin__section">
-        <h1>Pedidos</h1>
-        <div class="admin__table-wrap">
-          <table>
-            <thead>
-              <tr><th>ID</th><th>Cliente</th><th>E-mail</th><th>Itens</th><th>Total</th><th>Data</th></tr>
-            </thead>
-            <tbody id="orderRows"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+    </div>
   </main>
 
   <script src="js/admin.js"></script>
