@@ -4,6 +4,12 @@ const loginView = document.getElementById("loginView");
 const panelView = document.getElementById("panelView");
 const loginMsg = document.getElementById("loginMsg");
 const panelMsg = document.getElementById("panelMsg");
+const loginBtn = document.getElementById("loginBtn");
+const userInput = document.getElementById("lUser");
+const passInput = document.getElementById("lPass");
+const togglePass = document.getElementById("togglePass");
+const eyeOpen = document.getElementById("eyeOpen");
+const eyeClosed = document.getElementById("eyeClosed");
 const productRows = document.getElementById("productRows");
 const orderRows = document.getElementById("orderRows");
 const saveBtn = document.getElementById("saveBtn");
@@ -11,12 +17,54 @@ const cancelEdit = document.getElementById("cancelEdit");
 
 const brl = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;",
+  "&": "&" + "amp;",
+  "<": "&" + "lt;",
+  ">": "&" + "gt;",
+  '"': "&" + "quot;",
+  "'": "&" + "#39;",
 })[character]);
+
+function setView(view) {
+  document.body.dataset.view = view;
+  const isLogin = view === "login";
+  loginView.hidden = !isLogin;
+  panelView.hidden = isLogin;
+}
+
+function setLoginMessage(text, state = "") {
+  loginMsg.textContent = text;
+  if (state) loginMsg.dataset.state = state;
+  else delete loginMsg.dataset.state;
+}
+
+function setLoginLoading(loading) {
+  loginBtn.disabled = loading;
+  loginBtn.textContent = loading ? "Entrando…" : "Entrar";
+  loginBtn.setAttribute("aria-busy", String(loading));
+}
+
+function resetPasswordVisibility() {
+  passInput.type = "password";
+  togglePass.setAttribute("aria-pressed", "false");
+  togglePass.setAttribute("aria-label", "Mostrar senha");
+  eyeOpen.hidden = false;
+  eyeClosed.hidden = true;
+}
+
+togglePass.addEventListener("click", () => {
+  const reveal = passInput.type === "password";
+  passInput.type = reveal ? "text" : "password";
+  togglePass.setAttribute("aria-pressed", String(reveal));
+  togglePass.setAttribute("aria-label", reveal ? "Ocultar senha" : "Mostrar senha");
+  eyeOpen.hidden = reveal;
+  eyeClosed.hidden = !reveal;
+});
+
+[userInput, passInput].forEach((input) => {
+  input.addEventListener("input", () => {
+    if (loginMsg.dataset.state === "error") setLoginMessage("");
+  });
+});
 
 async function csrfToken() {
   const res = await fetch(`${API}/auth/csrf`, { credentials: "include" });
@@ -32,7 +80,9 @@ const mutationHeaders = async () => ({
 /* ---------- AUTH ---------- */
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  loginMsg.textContent = "Autenticando…";
+  setLoginLoading(true);
+  setLoginMessage("Autenticando…", "loading");
+  resetPasswordVisibility();
   try {
     const csrf = await csrfToken();
     const res = await fetch(`${API}/auth/login`, {
@@ -40,15 +90,22 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
       credentials: "include",
       headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": csrf },
       body: JSON.stringify({
-        username: document.getElementById("lUser").value,
-        password: document.getElementById("lPass").value,
+        username: userInput.value,
+        password: passInput.value,
       }),
     });
     if (res.status === 429) throw new Error("Muitas tentativas. Aguarde antes de tentar novamente.");
-    if (!res.ok) throw new Error("Usuário ou senha inválidos");
+    if (!res.ok) throw new Error("Usuário ou senha inválidos.");
+    setLoginMessage("");
+    passInput.value = "";
     showPanel();
   } catch (err) {
-    loginMsg.textContent = err.message;
+    const message = err instanceof TypeError
+      ? "Não foi possível conectar ao servidor."
+      : err.message;
+    setLoginMessage(message, "error");
+  } finally {
+    setLoginLoading(false);
   }
 });
 
@@ -62,8 +119,11 @@ document.getElementById("logoutBtn").addEventListener("click", async (e) => {
       headers: { "X-XSRF-TOKEN": await csrfToken() },
     });
     if (!res.ok) throw new Error();
-    panelView.hidden = true;
-    loginView.hidden = false;
+    panelMsg.textContent = "";
+    passInput.value = "";
+    resetPasswordVisibility();
+    setLoginMessage("");
+    setView("login");
   } catch {
     panelMsg.textContent = "Não foi possível encerrar a sessão.";
   } finally {
@@ -72,8 +132,7 @@ document.getElementById("logoutBtn").addEventListener("click", async (e) => {
 });
 
 function showPanel() {
-  loginView.hidden = true;
-  panelView.hidden = false;
+  setView("panel");
   loadProducts();
   loadOrders();
 }
@@ -81,9 +140,9 @@ function showPanel() {
 /** trata 401/403 globalmente */
 async function guard(res) {
   if (res.status === 401 || res.status === 403) {
-    panelView.hidden = true;
-    loginView.hidden = false;
-    loginMsg.textContent = "Sessão expirada. Entre novamente.";
+    resetPasswordVisibility();
+    setView("login");
+    setLoginMessage("Sessão expirada. Entre novamente.", "error");
     throw new Error("unauthorized");
   }
   return res;

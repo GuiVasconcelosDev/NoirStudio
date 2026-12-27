@@ -2,11 +2,11 @@
 
 const G3D_API = window.NOIR_API_BASE || `${location.protocol}//${location.hostname}:8080/api`;
 const g3dEscapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;",
+  "&": "&" + "amp;",
+  "<": "&" + "lt;",
+  ">": "&" + "gt;",
+  '"': "&" + "quot;",
+  "'": "&" + "#39;",
 })[character]);
 
 function g3dBrl(value) {
@@ -117,12 +117,15 @@ function g3dBuild(products) {
     return;
   }
 
+  const viewport = wrap.querySelector(".g3d-viewport");
+  let lastWidth = window.innerWidth;
+  let lastHeight = window.innerHeight;
   let radius = calculateRadius();
   let ticking = false;
 
   function calculateRadius() {
     const cardWidth =
-      window.innerWidth <= 760 ? 190 : 260;
+      cards[0]?.offsetWidth || (window.innerWidth <= 760 ? 190 : 260);
 
     /*
      * Evita cálculo inválido quando existem somente
@@ -135,22 +138,25 @@ function g3dBuild(products) {
       Math.tan(Math.PI / geometryCount) *
       1.4;
 
-    return Math.max(320, calculatedRadius);
+    const minRadius = Math.min(
+      320,
+      Math.max(150, Math.min(window.innerWidth * 0.42, window.innerHeight * 0.5))
+    );
+
+    return Math.max(minRadius, calculatedRadius);
   }
 
   function setHeight() {
-    const scrollDistance =
-      numberOfProducts * window.innerHeight * 0.55;
+    const viewportHeight = viewport?.offsetHeight || lastHeight;
+    const scrollDistance = numberOfProducts * viewportHeight * 0.55;
 
-    wrap.style.height = `${
-      Math.round(window.innerHeight + scrollDistance)
-    }px`;
+    wrap.style.height = `${Math.round(viewportHeight + scrollDistance)}px`;
   }
 
   function updateGallery() {
     const rect = wrap.getBoundingClientRect();
-    const total =
-      wrap.offsetHeight - window.innerHeight;
+    const viewportHeight = viewport?.offsetHeight || lastHeight;
+    const total = wrap.offsetHeight - viewportHeight;
 
     const scrolled = g3dClamp(
       -rect.top,
@@ -173,10 +179,7 @@ function g3dBuild(products) {
 
       const absoluteDifference = Math.abs(difference);
 
-      /*
-       * Os valores mínimos impedem que os cards
-       * desapareçam ou fiquem pequenos demais.
-       */
+     
       const scale = Math.max(
         0.75,
         1 - (absoluteDifference / 180) * 0.25
@@ -197,10 +200,7 @@ function g3dBuild(products) {
         (absoluteDifference / 180) * 45
       );
 
-      /*
-       * Mantém o card virado para a câmera enquanto
-       * sua posição acompanha o anel 3D.
-       */
+     
       const facingCorrection =
         stageAngle - cardAngle;
 
@@ -248,6 +248,12 @@ function g3dBuild(products) {
   }
 
   function handleGalleryResize() {
+    const widthChanged = window.innerWidth !== lastWidth;
+    const majorHeightChange = Math.abs(window.innerHeight - lastHeight) > 160;
+    if (!widthChanged && !majorHeightChange) return;
+
+    lastWidth = window.innerWidth;
+    lastHeight = window.innerHeight;
     radius = calculateRadius();
     setHeight();
     requestGalleryUpdate();
@@ -270,10 +276,7 @@ function g3dBuild(products) {
 
 g3dLoad();
 
-/*
- * O comportamento do carrinho vem de app.js,
- * carregado antes deste arquivo.
- */
+
 if (typeof renderCart === "function") {
   renderCart();
 }
